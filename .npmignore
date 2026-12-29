@@ -1,11 +1,14 @@
 # Directories
 node_modules/
+.github/
 src/
 test/
+dist-test/
 
 # Build artifacts
 *.tsbuildinfo
 tsconfig.build.json
+tsconfig.test.json
 tsconfig.json
 
 # Logs (if generated in root)

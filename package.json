@@ -2,9 +2,9 @@
   "name": "open-logger",
   "version": "1.0.4",
   "repository": "usmonabdullaev/open-logger",
-  "homepage": "https://github.com",
+  "homepage": "https://github.com/usmonabdullaev/open-logger",
   "bugs": {
-    "url": "https://github.com"
+    "url": "https://github.com/usmonabdullaev/open-logger/issues"
   },
   "description": "A universal, fully configurable NestJS logger built on Winston with daily log rotation.",
   "keywords": [
@@ -36,6 +36,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "build:watch": "tsc -p tsconfig.build.json --watch",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/test/logger.spec.js",
     "prepublishOnly": "npm run build"
   },
   "peerDependencies": {

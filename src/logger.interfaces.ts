@@ -4,7 +4,10 @@ export type LogLevel = 'error' | 'warn' | 'info' | 'debug' | 'verbose';
  * Options passed per individual log call.
  */
 export interface LogCallOptions {
-  /** Override whether this specific log entry is saved to file. */
+  /**
+   * Override whether this specific log entry is saved to file.
+   * Only takes effect when `saveToFile` is `true` at the module level.
+   */
   save?: boolean;
   /** Print `data` to console instead of `message`. */
   logData?: boolean;
@@ -16,13 +19,15 @@ export interface LogCallOptions {
  */
 export interface OpenLoggerOptions {
   /**
-   * Minimum log level to record.
+   * Minimum log level to record (applied to both console and file output).
    * @default 'info'
    */
   level?: LogLevel;
 
   /**
-   * Whether to save logs to rotating files.
+   * Global switch to enable or disable rotating file transports.
+   * When `false`, no file transports are created and per-call `save: true`
+   * has no effect.
    * @default true
    */
   saveToFile?: boolean;
@@ -53,7 +58,7 @@ export interface OpenLoggerOptions {
   datePattern?: string;
 
   /**
-   * Maximum age of retained log files.  Accepts a number (days) or a string
+   * Maximum age of retained log files. Accepts a number (days) or a string
    * with a unit suffix, e.g. `'14d'`, `'1m'`.
    * @default '14d'
    */
@@ -62,7 +67,7 @@ export interface OpenLoggerOptions {
   /**
    * Maximum size of a single log file before rotation.
    * Accepts a number (bytes) or a string like `'20m'`, `'1g'`.
-   * @default undefined  (no size limit)
+   * @default undefined (no size limit)
    */
   maxSize?: string | number;
 
@@ -74,7 +79,10 @@ export interface OpenLoggerOptions {
 
   /**
    * Whether to emit coloured output to the console.
-   * @default true
+   * When omitted, auto-detects TTY and respects `NO_COLOR`:
+   * disabled when `process.env.NO_COLOR` is non-empty or when
+   * `process.stdout.isTTY` is falsy.
+   * Passing an explicit `true` or `false` overrides auto-detection.
    */
   colorize?: boolean;
 
@@ -85,19 +93,34 @@ export interface OpenLoggerOptions {
   timestampLocale?: string;
 
   /**
+   * IANA timezone name used when formatting console timestamps
+   * (e.g. `'UTC'`, `'Asia/Dushanbe'`). Defaults to the system timezone.
+   * @default undefined
+   */
+  timezone?: string;
+
+  /**
    * Use 24-hour clock in the console timestamp.
    * @default false
    */
   hour24?: boolean;
 
   /**
-   * Global default: save log entries to file unless overridden per call.
-   * Overrides the module-level `saveToFile` on a per-call basis when set
-   * via `LogCallOptions.save`.
+   * Global default for saving individual log entries to file when
+   * `saveToFile` is `true`. Can be overridden per call via
+   * `LogCallOptions.save`.
    *
-   * This option lets you enable file transport globally but disable saving
-   * for specific (e.g. very chatty) log sites.
+   * Has no effect when `saveToFile` is `false` (no file transports exist).
+   * @default true
    */
   defaultSave?: boolean;
 }
 
+/**
+ * Resolved module options with all defaults applied.
+ * Optional fields without defaults (`maxSize`, `timezone`) remain optional.
+ */
+export type ResolvedOpenLoggerOptions = Required<
+  Omit<OpenLoggerOptions, 'maxSize' | 'timezone'>
+> &
+  Pick<OpenLoggerOptions, 'maxSize' | 'timezone'>;
